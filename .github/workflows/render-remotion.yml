@@ -11,7 +11,9 @@ jobs:
     steps:
       - name: Descargar código del repositorio
         uses: actions/checkout@v4
-
+      - name: Descomprimir el proyecto
+        run: unzip -o 03_shopping_tunnel_github.zip
+        
       - name: Instalar Node.js 22
         uses: actions/setup-node@v4
         with:
