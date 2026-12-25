@@ -1,0 +1,47 @@
+name: Render Remotion 03_shopping_tunnel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Descargar código del repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instalar FFmpeg y librerías de Chromium
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+
+      - name: Instalar dependencias del proyecto
+        working-directory: pinoy-animated-shorts/code
+        run: npm install --no-audit --no-fund
+
+      - name: Descargar Chromium headless de Remotion
+        working-directory: pinoy-animated-shorts/code
+        run: npx remotion browser ensure
+
+      - name: Renderizar video con Remotion
+        working-directory: pinoy-animated-shorts/code
+        env:
+          VIDEO: 03_shopping_tunnel
+          REMOTION_LOOK: lite
+        run: |
+          npx remotion render src/index.ts Preview out/03_shopping_tunnel.mp4 \
+            --codec h264 \
+            --concurrency=2
+
+      - name: Subir MP4 listo para descargar
+        uses: actions/upload-artifact@v4
+        with:
+          name: 03_shopping_tunnel-mp4
+          path: pinoy-animated-shorts/code/out/03_shopping_tunnel.mp4
